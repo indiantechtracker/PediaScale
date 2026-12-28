@@ -18,8 +18,8 @@ The installed app runs **100% offline** with no internet connection or hosted we
 If you prefer building on your computer:
 
 ```bash
-npm install
-npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+npm install --legacy-peer-deps
+npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
 npm run build
 npx cap add android
 npx cap sync android
