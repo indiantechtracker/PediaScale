@@ -1,0 +1,6 @@
+{
+  "name": "PediaScale",
+  "description": "Offline-only pediatric WHO Child Growth Standards Z-score calculator and exact age calculator stored locally on your device.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

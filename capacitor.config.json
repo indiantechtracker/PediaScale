@@ -1,0 +1,14 @@
+{
+  "appId": "com.pediascale.app",
+  "appName": "PediaScale",
+  "webDir": "dist",
+  "backgroundColor": "#EEF8FB",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#EEF8FB",
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}

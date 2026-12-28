@@ -1,0 +1,211 @@
+@import "tailwindcss";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-canvas: #EEF8FB;
+  --color-surface: #FFFFFF;
+  --color-subtle: #E6F5F9;
+  --color-line: #CBE8F0;
+  --color-ink: #082F3C;
+  --color-ink-muted: #2C5968;
+  --color-ink-subtle: #4B7888;
+  --color-cyan-brand: #0891B2;
+  --color-cyan-bright: #06B6D4;
+  --color-cyan-hover: #0E7490;
+  --color-cyan-deep: #155E75;
+  --color-cyan-tint: #ECFEFF;
+  --color-cyan-soft: #CFFAFE;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid #06B6D4;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe-area insets for modern notched smartphones */
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Smooth Cyan Ambient Canvas */
+.cyan-canvas-bg {
+  background-color: #EEF8FB;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -8%, rgba(6, 182, 212, 0.16), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 100% 35%, rgba(34, 211, 238, 0.1), transparent 70%);
+}
+
+/* Smooth Compositor-Only Animations */
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes backdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-view-enter {
+  animation: viewEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-card-rise {
+  animation: cardRise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-pop {
+  animation: modalPop 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-backdrop-fade {
+  animation: backdropFade 200ms ease-out both;
+}
+
+.tactile-press {
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.tactile-press:active {
+  transform: scale(0.97);
+}
+
+.cyan-card {
+  border: 1px solid #CBE8F0;
+  background-color: #FFFFFF;
+  box-shadow: 0 2px 10px -4px rgba(8, 145, 178, 0.08);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    box-shadow 200ms ease;
+}
+
+.cyan-card-interactive:hover {
+  border-color: #67E8F9;
+  box-shadow: 0 8px 22px -10px rgba(8, 145, 178, 0.18);
+  transform: translate3d(0, -1px, 0);
+}
+
+.cyan-hero-surface {
+  background: linear-gradient(135deg, #0891B2 0%, #0E7490 55%, #155E75 100%);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px -12px rgba(8, 145, 178, 0.45);
+}
+
+/* Prevent iOS Safari zoom on input focus while maintaining clean desktop scale */
+@media (max-width: 640px) {
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="search"],
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .animate-view-enter,
+  .animate-card-rise,
+  .animate-modal-pop,
+  .animate-backdrop-fade {
+    animation: none !important;
+  }
+  .tactile-press,
+  .cyan-card,
+  .z-marker-glide {
+    transition: none !important;
+  }
+}
+
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body,
+  .cyan-canvas-bg {
+    background: #FFFFFF !important;
+    background-image: none !important;
+  }
+  .cyan-hero-surface {
+    background: #FFFFFF !important;
+    color: #082F3C !important;
+    border: 1px solid #CBE8F0 !important;
+    box-shadow: none !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
