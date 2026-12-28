@@ -180,10 +180,10 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
   }, [hoverX, table]);
 
   const sdStroke = (sd: number) => {
-    if (sd === 0) return { stroke: '#0891B2', width: 2.5, dash: undefined };
-    if (Math.abs(sd) === 1) return { stroke: '#64748B', width: 1.0, dash: '3 3' };
-    if (Math.abs(sd) === 2) return { stroke: '#D97706', width: 1.5, dash: '5 4' };
-    return { stroke: '#DC2626', width: 1.3, dash: undefined };
+    if (sd === 0) return { stroke: 'var(--chart-median)', width: 2.5, dash: undefined };
+    if (Math.abs(sd) === 1) return { stroke: 'var(--chart-sd1)', width: 1.0, dash: '3 3' };
+    if (Math.abs(sd) === 2) return { stroke: 'var(--chart-sd2)', width: 1.5, dash: '5 4' };
+    return { stroke: 'var(--chart-sd3)', width: 1.3, dash: undefined };
   };
 
   const activePointInRange =
@@ -191,41 +191,41 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
 
   return (
     <div className="relative w-full">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#2C5968]">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-secondary)]">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-4 bg-[#0891B2]" />
+            <span className="inline-block h-0.5 w-4 bg-[var(--chart-median)]" />
             <span>Median (0 SD)</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-4 border-t border-dashed border-[#64748B]" />
+            <span className="inline-block h-0.5 w-4 border-t border-dashed border-[var(--chart-sd1)]" />
             <span>±1 SD</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-4 border-t-[1.5px] border-dashed border-[#D97706]" />
+            <span className="inline-block h-0.5 w-4 border-t-[1.5px] border-dashed border-[var(--chart-sd2)]" />
             <span>±2 SD</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-4 bg-[#DC2626]" />
+            <span className="inline-block h-0.5 w-4 bg-[var(--chart-sd3)]" />
             <span>±3 SD</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-4 rounded-sm bg-[#CFFAFE] border border-[#67E8F9]" />
+            <span className="inline-block h-2.5 w-4 rounded-sm border border-[#06B6D4]/50 bg-[#06B6D4]/15 dark:border-[#22D3EE]/50 dark:bg-[#22D3EE]/18" />
             <span>Normal (−2 to +2 SD)</span>
           </span>
         </div>
         {hoverLms ? (
-          <div className="font-mono text-[11px] text-[#082F3C] tabular-nums">
+          <div className="font-mono text-[11px] text-[var(--text-primary)] tabular-nums">
             {isHeightX ? `${hoverLms.x.toFixed(1)} cm` : `${hoverLms.x.toFixed(1)} mo`}
-            <span className="mx-1.5 text-[#06B6D4]">·</span>
+            <span className="mx-1.5 text-[var(--text-accent)]">·</span>
             −2 SD {hoverLms.sd2n.toFixed(1)}
-            <span className="mx-1.5 text-[#06B6D4]">·</span>
+            <span className="mx-1.5 text-[var(--text-accent)]">·</span>
             Median {hoverLms.med.toFixed(1)} {meta.unit}
-            <span className="mx-1.5 text-[#06B6D4]">·</span>
+            <span className="mx-1.5 text-[var(--text-accent)]">·</span>
             +2 SD {hoverLms.sd2p.toFixed(1)}
           </div>
         ) : (
-          <span className="text-[#4B7888]">Hover or tap curve to inspect exact WHO values</span>
+          <span className="text-[var(--text-muted)]">Hover or tap curve to inspect exact WHO values</span>
         )}
       </div>
 
@@ -245,8 +245,8 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
             y={PAD.top}
             width={PLOT_W}
             height={PLOT_H}
-            fill="#FBFEFF"
-            stroke="#CBE8F0"
+            rx={10}
+            style={{ fill: 'var(--chart-bg)', stroke: 'var(--chart-border)' }}
             strokeWidth={1}
           />
 
@@ -260,14 +260,15 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
                   y1={y}
                   x2={PAD.left + PLOT_W}
                   y2={y}
-                  stroke="#EEF2F6"
+                  style={{ stroke: 'var(--chart-grid)' }}
                   strokeWidth={1}
                 />
                 <text
                   x={PAD.left - 10}
                   y={y + 4}
                   textAnchor="end"
-                  className="fill-[#64748B] font-mono text-[11px] tabular-nums"
+                  style={{ fill: 'var(--chart-axis)' }}
+                  className="font-mono text-[11px] tabular-nums"
                 >
                   {Number.isInteger(v) ? v : v.toFixed(1)}
                 </text>
@@ -285,14 +286,15 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
                   y1={PAD.top}
                   x2={x}
                   y2={PAD.top + PLOT_H}
-                  stroke="#EEF2F6"
+                  style={{ stroke: 'var(--chart-grid)' }}
                   strokeWidth={1}
                 />
                 <text
                   x={x}
                   y={PAD.top + PLOT_H + 20}
                   textAnchor="middle"
-                  className="fill-[#64748B] font-mono text-[11px] tabular-nums"
+                  style={{ fill: 'var(--chart-axis)' }}
+                  className="font-mono text-[11px] tabular-nums"
                 >
                   {v}
                 </text>
@@ -301,18 +303,26 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
           })}
 
           {/* Shaded normal band (-2 to +2 SD) */}
-          <path d={normalBandPath} fill="#06B6D4" fillOpacity={0.11} />
+          <path d={normalBandPath} style={{ fill: 'var(--chart-band)' }} />
 
           {/* SD Curves */}
           {SD_LEVELS.map((sd) => {
             const s = sdStroke(sd);
             const endRow = sampled[sampled.length - 1];
+            const labelColor =
+              sd === 0
+                ? 'var(--chart-median)'
+                : Math.abs(sd) === 3
+                ? 'var(--chart-sd3)'
+                : Math.abs(sd) === 2
+                ? 'var(--chart-sd2)'
+                : 'var(--chart-axis)';
             return (
               <g key={`sd-${sd}`}>
                 <path
                   d={pathForSd(sd)}
                   fill="none"
-                  stroke={s.stroke}
+                  style={{ stroke: s.stroke }}
                   strokeWidth={s.width}
                   strokeDasharray={s.dash}
                   strokeLinecap="round"
@@ -322,7 +332,7 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
                     x={PAD.left + PLOT_W + 8}
                     y={scaleY(endRow.values[sd]) + 4}
                     className="font-mono text-[11px] font-medium"
-                    fill={sd === 0 ? '#0891B2' : Math.abs(sd) === 3 ? '#DC2626' : Math.abs(sd) === 2 ? '#D97706' : '#4B7888'}
+                    style={{ fill: labelColor }}
                   >
                     {sd === 0 ? '0 SD' : sd > 0 ? `+${sd} SD` : `${sd} SD`}
                   </text>
@@ -338,9 +348,9 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
                 .map((p, i) => `${i === 0 ? 'M' : 'L'}${scaleX(p.x).toFixed(1)},${scaleY(p.y).toFixed(1)}`)
                 .join(' ')}
               fill="none"
-              stroke="#0F172A"
+              style={{ stroke: 'var(--chart-history)' }}
               strokeWidth={1.6}
-              strokeOpacity={0.65}
+              strokeOpacity={0.7}
             />
           )}
 
@@ -351,8 +361,7 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
                 cx={scaleX(p.x)}
                 cy={scaleY(p.y)}
                 r={4.5}
-                fill="#FFFFFF"
-                stroke="#0F172A"
+                style={{ fill: 'var(--chart-dot-stroke)', stroke: 'var(--chart-history)' }}
                 strokeWidth={2}
               />
               <title>
@@ -370,17 +379,16 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
                 y1={PAD.top}
                 x2={scaleX(activePointInRange.x)}
                 y2={PAD.top + PLOT_H}
-                stroke="#0891B2"
+                style={{ stroke: 'var(--chart-median)' }}
                 strokeWidth={1.2}
                 strokeDasharray="3 3"
-                strokeOpacity={0.5}
+                strokeOpacity={0.55}
               />
               <circle
                 cx={scaleX(activePointInRange.x)}
                 cy={scaleY(activePointInRange.y)}
                 r={7.5}
-                fill="#06B6D4"
-                stroke="#FFFFFF"
+                style={{ fill: 'var(--chart-dot-fill)', stroke: 'var(--chart-dot-stroke)' }}
                 strokeWidth={2.5}
               />
               <circle
@@ -388,9 +396,9 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
                 cy={scaleY(activePointInRange.y)}
                 r={12}
                 fill="none"
-                stroke="#06B6D4"
+                style={{ stroke: 'var(--chart-dot-fill)' }}
                 strokeWidth={1.5}
-                strokeOpacity={0.35}
+                strokeOpacity={0.4}
               />
             </g>
           )}
@@ -403,15 +411,15 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
                 y1={PAD.top}
                 x2={scaleX(hoverLms.x)}
                 y2={PAD.top + PLOT_H}
-                stroke="#082F3C"
+                style={{ stroke: 'var(--chart-history)' }}
                 strokeWidth={1}
-                strokeOpacity={0.28}
+                strokeOpacity={0.3}
               />
               <circle
                 cx={scaleX(hoverLms.x)}
                 cy={scaleY(hoverLms.med)}
                 r={4}
-                fill="#0891B2"
+                style={{ fill: 'var(--chart-median)' }}
               />
             </g>
           )}
@@ -421,7 +429,8 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
             x={PAD.left + PLOT_W / 2}
             y={SVG_H - 10}
             textAnchor="middle"
-            className="fill-[#475569] text-[12px] font-medium"
+            style={{ fill: 'var(--chart-axis-title)' }}
+            className="text-[12px] font-medium"
           >
             {isHeightX ? 'Length / Height (cm)' : 'Age (completed months)'}
           </text>
@@ -430,7 +439,8 @@ export const GrowthCurveChart: React.FC<GrowthCurveChartProps> = ({
             y={PAD.top + PLOT_H / 2}
             textAnchor="middle"
             transform={`rotate(-90 18 ${PAD.top + PLOT_H / 2})`}
-            className="fill-[#475569] text-[12px] font-medium"
+            style={{ fill: 'var(--chart-axis-title)' }}
+            className="text-[12px] font-medium"
           >
             {meta.label} ({meta.unit})
           </text>

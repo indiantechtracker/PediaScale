@@ -14,6 +14,7 @@ import {
   type LocalRecord,
 } from '../lib/storage';
 import { formatZScore } from '../lib/whoZScore';
+import { SlidingSegment } from './SlidingSegment';
 
 interface HistoryViewProps {
   records: LocalRecord[];
@@ -98,13 +99,13 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
   const getZCell = (rec: LocalRecord, key: string) => {
     const snap = rec.indicators?.find((i) => i.indicator === key);
-    if (!snap) return <span className="text-[#B8D7E2]">—</span>;
+    if (!snap) return <span className="text-[var(--text-muted)] opacity-50">—</span>;
     const color =
       snap.tone === 'critical'
-        ? 'text-[#B91C1C]'
+        ? 'text-[#B91C1C] dark:text-[#F87171]'
         : snap.tone === 'caution'
-        ? 'text-[#B45309]'
-        : 'text-[#0E7490]';
+        ? 'text-[#B45309] dark:text-[#FBBF24]'
+        : 'text-[#0E7490] dark:text-[#22D3EE]';
     return (
       <span className={`font-mono font-semibold tabular-nums ${color}`}>
         {formatZScore(snap.zScore)}
@@ -114,15 +115,15 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
   return (
     <div className="space-y-4">
-      <section className="cyan-card rounded-3xl p-5 sm:p-6">
-        <div className="flex flex-col gap-4 border-b border-[#E6F5F9] pb-4 sm:flex-row sm:items-start sm:justify-between">
+      <section className="glass-card rounded-3xl p-5 sm:p-6">
+        <div className="flex flex-col gap-4 border-b glass-divider pb-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-[#082F3C] sm:text-2xl">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
               Saved Records
             </h1>
-            <p className="mt-1 text-sm text-[#4B7888]">
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
               {records.length} {records.length === 1 ? 'record' : 'records'}
-              <span className="mx-1.5 text-[#9BD5E4]" aria-hidden="true">·</span>
+              <span className="mx-1.5 opacity-60" aria-hidden="true">·</span>
               <span className="font-mono text-xs tabular-nums">{storageKb} KB</span> stored locally on this device
             </p>
           </div>
@@ -138,18 +139,18 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBE8F0] bg-[#F8FDFF] px-3 py-1.5 text-xs font-medium text-[#082F3C] hover:bg-[#ECFEFF] cursor-pointer"
+              className="tactile-press glass-input inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium hover:border-[#06B6D4] cursor-pointer"
             >
-              <FileUp className="h-3.5 w-3.5 text-[#0891B2]" />
+              <FileUp className="h-3.5 w-3.5 text-[var(--text-accent)]" />
               <span>Import</span>
             </button>
             <button
               type="button"
               onClick={handleExportBackup}
               disabled={records.length === 0}
-              className="tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBE8F0] bg-[#F8FDFF] px-3 py-1.5 text-xs font-medium text-[#082F3C] hover:bg-[#ECFEFF] disabled:opacity-45 cursor-pointer"
+              className="tactile-press glass-input inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium hover:border-[#06B6D4] disabled:opacity-45 cursor-pointer"
             >
-              <Download className="h-3.5 w-3.5 text-[#0891B2]" />
+              <Download className="h-3.5 w-3.5 text-[var(--text-accent)]" />
               <span>Backup</span>
             </button>
             <button
@@ -165,7 +166,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         </div>
 
         {notice && (
-          <div className="animate-card-rise mt-3 rounded-xl bg-[#ECFEFF] border border-[#A5F3FC] px-3.5 py-2.5 text-xs font-medium text-[#0E7490]">
+          <div className="animate-card-rise mt-3 rounded-xl border border-[#06B6D4]/35 bg-[#06B6D4]/12 px-3.5 py-2.5 text-xs font-medium text-[var(--text-accent-strong)]">
             {notice}
           </div>
         )}
@@ -173,37 +174,37 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         {/* Search & Filters */}
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 sm:max-w-sm">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4B7888]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="search"
               placeholder="Search name, date, or note..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-[#CBE8F0] bg-[#F8FDFF] pl-10 pr-3 text-sm text-[#082F3C] focus:border-[#06B6D4] focus:bg-white"
+              className="glass-input min-h-[44px] w-full rounded-xl pl-10 pr-3 text-sm"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="grid flex-1 grid-cols-3 gap-0.5 rounded-xl bg-[#E6F5F9] p-1 sm:flex-initial">
-              {(['all', 'zscore', 'age'] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setTypeFilter(t)}
-                  className={`tactile-press min-h-[34px] rounded-lg px-3 text-xs font-semibold whitespace-nowrap cursor-pointer ${
-                    typeFilter === t ? 'bg-white text-[#0891B2] shadow-xs' : 'text-[#4B7888]'
-                  }`}
-                >
-                  {t === 'all' ? 'All' : t === 'zscore' ? 'Z-Scores' : 'Age'}
-                </button>
-              ))}
-            </div>
+            <SlidingSegment<'all' | 'zscore' | 'age'>
+              ariaLabel="Filter records"
+              variant="glass"
+              size="sm"
+              fullWidth={false}
+              className="flex-1 sm:flex-initial"
+              value={typeFilter}
+              onChange={setTypeFilter}
+              options={[
+                { value: 'all', label: 'All' },
+                { value: 'zscore', label: 'Z-Scores' },
+                { value: 'age', label: 'Age' },
+              ]}
+            />
 
             {records.length > 0 && !confirmClear && (
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                className="tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-[#B91C1C] hover:bg-[#DC2626]/10 dark:text-[#F87171] dark:hover:bg-[#F87171]/15 cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Clear All</span>
@@ -211,8 +212,10 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             )}
 
             {confirmClear && (
-              <div className="animate-card-rise flex items-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5">
-                <span className="text-xs font-medium text-[#991B1B]">Delete all?</span>
+              <div className="animate-card-rise flex items-center gap-2 rounded-xl border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-1.5">
+                <span className="text-xs font-medium text-[#991B1B] dark:text-[#FCA5A5]">
+                  Delete all?
+                </span>
                 <button
                   type="button"
                   onClick={() => {
@@ -227,7 +230,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
-                  className="min-h-[32px] px-2 text-xs font-medium text-[#475569] cursor-pointer"
+                  className="min-h-[32px] px-2 text-xs font-medium text-[var(--text-secondary)] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -245,29 +248,29 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <article
                   key={rec.id}
                   style={{ animationDelay: `${i * 35}ms` }}
-                  className="animate-card-rise rounded-2xl border border-[#CBE8F0] bg-[#FBFEFF] p-4"
+                  className="animate-card-rise glass-subtle rounded-2xl border glass-divider p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="font-semibold text-[#082F3C]">{rec.childName}</div>
-                      <div className="mt-0.5 text-xs text-[#4B7888]">
+                      <div className="font-semibold text-[var(--text-primary)]">{rec.childName}</div>
+                      <div className="mt-0.5 text-xs text-[var(--text-muted)]">
                         {rec.type === 'zscore'
                           ? `${rec.sex === 'girl' ? 'Girl' : 'Boy'} · ${rec.measurementDate}`
                           : `Age check · ${rec.measurementDate}`}
                       </div>
                     </div>
-                    <div className="font-mono text-xs font-medium text-[#0891B2] tabular-nums">
+                    <div className="font-mono text-xs font-medium text-[var(--text-accent)] tabular-nums">
                       {rec.ageSummary}
                     </div>
                   </div>
 
                   {rec.type === 'zscore' && rec.indicators && rec.indicators.length > 0 && (
-                    <div className="mt-3 grid grid-cols-4 gap-2 border-t border-[#E6F5F9] pt-3 text-center">
+                    <div className="mt-3 grid grid-cols-4 gap-2 border-t glass-divider pt-3 text-center">
                       {(['wfa', 'lhfa', 'wflh', 'bfa'] as const).map((k) => {
                         const lbl = k === 'wflh' ? 'WFH' : k === 'bfa' ? 'BMI' : k.toUpperCase();
                         return (
                           <div key={k}>
-                            <div className="text-[10px] font-medium text-[#4B7888]">{lbl}</div>
+                            <div className="text-[10px] font-medium text-[var(--text-muted)]">{lbl}</div>
                             <div className="mt-0.5 text-xs">{getZCell(rec, k)}</div>
                           </div>
                         );
@@ -276,14 +279,14 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                   )}
 
                   {rec.notes && (
-                    <p className="mt-2.5 text-xs text-[#4B7888]">{rec.notes}</p>
+                    <p className="mt-2.5 text-xs text-[var(--text-muted)]">{rec.notes}</p>
                   )}
 
-                  <div className="mt-3 flex items-center justify-end gap-2 border-t border-[#E6F5F9] pt-2.5">
+                  <div className="mt-3 flex items-center justify-end gap-2 border-t glass-divider pt-2.5">
                     <button
                       type="button"
                       onClick={() => onLoadRecord(rec)}
-                      className="tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#ECFEFF] px-3 text-xs font-semibold text-[#0E7490] cursor-pointer"
+                      className="tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#06B6D4]/14 px-3 text-xs font-semibold text-[var(--text-accent-strong)] dark:bg-[#22D3EE]/16 cursor-pointer"
                     >
                       <CornerDownLeft className="h-3.5 w-3.5" />
                       <span>Open</span>
@@ -292,7 +295,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                       type="button"
                       onClick={() => onDeleteRecord(rec.id)}
                       aria-label={`Delete ${rec.childName}`}
-                      className="tactile-press inline-flex h-[38px] w-[38px] items-center justify-center rounded-lg text-[#4B7888] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer"
+                      className="tactile-press inline-flex h-[38px] w-[38px] items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[#DC2626]/12 hover:text-[#B91C1C] dark:hover:text-[#F87171] cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -305,7 +308,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             <div className="mt-5 hidden overflow-x-auto md:block">
               <table className="w-full min-w-[740px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#CBE8F0] text-xs font-semibold text-[#2C5968]">
+                  <tr className="border-b glass-divider text-xs font-semibold text-[var(--text-secondary)]">
                     <th className="py-2.5 pr-4">Child / Label</th>
                     <th className="py-2.5 px-3">Date</th>
                     <th className="py-2.5 px-3">Exact Age</th>
@@ -318,12 +321,15 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                     <th className="py-2.5 pl-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E6F5F9]">
+                <tbody className="divide-y divide-[var(--divider)]">
                   {filtered.map((rec) => (
-                    <tr key={rec.id} className="transition-colors hover:bg-[#F0FBFE]">
+                    <tr
+                      key={rec.id}
+                      className="transition-colors hover:bg-[#06B6D4]/[0.06] dark:hover:bg-[#22D3EE]/[0.07]"
+                    >
                       <td className="py-3 pr-4">
-                        <div className="font-medium text-[#082F3C]">{rec.childName}</div>
-                        <div className="text-xs text-[#4B7888]">
+                        <div className="font-medium text-[var(--text-primary)]">{rec.childName}</div>
+                        <div className="text-xs text-[var(--text-muted)]">
                           {rec.type === 'zscore'
                             ? rec.sex === 'girl'
                               ? 'Girl · Z-Score'
@@ -332,16 +338,16 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                           {rec.notes ? ` · ${rec.notes}` : ''}
                         </div>
                       </td>
-                      <td className="py-3 px-3 font-mono text-xs text-[#2C5968] tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-3 font-mono text-xs text-[var(--text-secondary)] tabular-nums whitespace-nowrap">
                         {rec.measurementDate}
                       </td>
-                      <td className="py-3 px-3 font-mono text-xs text-[#082F3C] tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-3 font-mono text-xs text-[var(--text-primary)] tabular-nums whitespace-nowrap">
                         {rec.ageSummary}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono text-xs text-[#2C5968] tabular-nums">
+                      <td className="py-3 px-3 text-right font-mono text-xs text-[var(--text-secondary)] tabular-nums">
                         {rec.weightKg !== undefined ? rec.weightKg.toFixed(2) : '—'}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono text-xs text-[#2C5968] tabular-nums">
+                      <td className="py-3 px-3 text-right font-mono text-xs text-[var(--text-secondary)] tabular-nums">
                         {rec.heightCm !== undefined ? rec.heightCm.toFixed(1) : '—'}
                       </td>
                       <td className="py-3 px-3 text-right text-xs">{getZCell(rec, 'wfa')}</td>
@@ -355,7 +361,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                             onClick={() => onLoadRecord(rec)}
                             title="Open in calculator"
                             aria-label={`Open ${rec.childName} in calculator`}
-                            className="tactile-press inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-[#0E7490] hover:bg-[#ECFEFF] cursor-pointer"
+                            className="tactile-press inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-[var(--text-accent-strong)] hover:bg-[#06B6D4]/12 cursor-pointer"
                           >
                             <CornerDownLeft className="h-3.5 w-3.5" />
                             <span>Open</span>
@@ -365,7 +371,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                             onClick={() => onDeleteRecord(rec.id)}
                             title="Delete record"
                             aria-label={`Delete ${rec.childName}`}
-                            className="tactile-press inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#4B7888] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer"
+                            className="tactile-press inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[#DC2626]/12 hover:text-[#B91C1C] dark:hover:text-[#F87171] cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -378,11 +384,11 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             </div>
           </>
         ) : (
-          <div className="mt-6 rounded-2xl bg-[#F0FBFE] px-6 py-12 text-center">
-            <p className="text-base font-semibold text-[#082F3C]">
+          <div className="glass-subtle mt-6 rounded-2xl px-6 py-12 text-center">
+            <p className="text-base font-semibold text-[var(--text-primary)]">
               {records.length === 0 ? 'No records saved on this device yet' : 'No matching records'}
             </p>
-            <p className="mt-1 text-sm text-[#4B7888]">
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
               {records.length === 0
                 ? 'Calculate a Z-score or age check and tap Save to keep a private local log. Nothing ever leaves your device.'
                 : 'Try clearing the search query or changing the filter.'}

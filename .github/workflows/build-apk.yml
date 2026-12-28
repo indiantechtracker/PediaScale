@@ -53,6 +53,160 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Enable adaptive 60/90/120/144Hz refresh rate in MainActivity
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          function findMain(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const p = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                const found = findMain(p);
+                if (found) return found;
+              } else if (entry.name === "MainActivity.java") {
+                return p;
+              }
+            }
+            return null;
+          }
+          const file = findMain("android/app/src/main/java");
+          if (!file) {
+            console.log("MainActivity.java not found, skipping refresh-rate patch");
+            process.exit(0);
+          }
+          const orig = fs.readFileSync(file, "utf8");
+          const pkgMatch = orig.match(/^\s*package\s+([\w.]+)\s*;/m);
+          const pkg = pkgMatch ? pkgMatch[1] : "com.pediascale.app";
+          const code = `package ${pkg};
+
+          import android.content.ContentResolver;
+          import android.content.Context;
+          import android.hardware.display.DisplayManager;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.os.PowerManager;
+          import android.provider.Settings;
+          import android.view.Display;
+          import android.view.WindowManager;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              private DisplayManager displayManager;
+              private final DisplayManager.DisplayListener displayListener =
+                  new DisplayManager.DisplayListener() {
+                      @Override public void onDisplayAdded(int displayId) {}
+                      @Override public void onDisplayRemoved(int displayId) {}
+                      @Override public void onDisplayChanged(int displayId) {
+                          applyAdaptiveRefreshRate();
+                      }
+                  };
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  try {
+                      displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
+                  } catch (Throwable ignored) {}
+              }
+
+              @Override
+              public void onAttachedToWindow() {
+                  super.onAttachedToWindow();
+                  applyAdaptiveRefreshRate();
+              }
+
+              @Override
+              public void onResume() {
+                  super.onResume();
+                  applyAdaptiveRefreshRate();
+                  if (displayManager != null) {
+                      try {
+                          displayManager.registerDisplayListener(displayListener, new Handler(Looper.getMainLooper()));
+                      } catch (Throwable ignored) {}
+                  }
+              }
+
+              @Override
+              public void onPause() {
+                  if (displayManager != null) {
+                      try {
+                          displayManager.unregisterDisplayListener(displayListener);
+                      } catch (Throwable ignored) {}
+                  }
+                  super.onPause();
+              }
+
+              private float readSystemRefreshRateCap() {
+                  try {
+                      ContentResolver cr = getContentResolver();
+                      float peak = Settings.System.getFloat(cr, "peak_refresh_rate", 0f);
+                      if (peak > 1f) return peak;
+                      float userRate = Settings.System.getFloat(cr, "user_refresh_rate", 0f);
+                      if (userRate > 1f) return userRate;
+                  } catch (Throwable ignored) {}
+                  return 0f;
+              }
+
+              @SuppressWarnings("deprecation")
+              private void applyAdaptiveRefreshRate() {
+                  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+                  try {
+                      PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                      if (pm != null && pm.isPowerSaveMode()) {
+                          WindowManager.LayoutParams p = getWindow().getAttributes();
+                          if (p.preferredDisplayModeId != 0) {
+                              p.preferredDisplayModeId = 0;
+                              getWindow().setAttributes(p);
+                          }
+                          return;
+                      }
+
+                      Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                          ? getDisplay()
+                          : getWindowManager().getDefaultDisplay();
+                      if (display == null) return;
+
+                      Display.Mode current = display.getMode();
+                      Display.Mode[] modes = display.getSupportedModes();
+                      if (current == null || modes == null || modes.length == 0) return;
+
+                      float systemCap = readSystemRefreshRateCap();
+                      int targetW = current.getPhysicalWidth();
+                      int targetH = current.getPhysicalHeight();
+
+                      // Match the highest supported refresh rate at current resolution within the
+                      // user system setting (so 60Hz stays 60Hz, and 90/120/144Hz runs full speed).
+                      Display.Mode best = current;
+                      for (Display.Mode m : modes) {
+                          if (m.getPhysicalWidth() != targetW || m.getPhysicalHeight() != targetH) {
+                              continue;
+                          }
+                          float hz = m.getRefreshRate();
+                          if (systemCap > 1f && hz > systemCap + 1.5f) {
+                              continue;
+                          }
+                          if (hz > best.getRefreshRate() + 0.5f) {
+                              best = m;
+                          }
+                      }
+
+                      WindowManager.LayoutParams params = getWindow().getAttributes();
+                      int desiredId = systemCap > 1f ? best.getModeId() : 0;
+                      if (params.preferredDisplayModeId != desiredId) {
+                          params.preferredDisplayModeId = desiredId;
+                          getWindow().setAttributes(params);
+                      }
+                  } catch (Throwable ignored) {}
+              }
+          }
+          `.replace(/^          /gm, "");
+          fs.writeFileSync(file, code, "utf8");
+          console.log("Updated adaptive refresh rate in", file);
+          '
+
       - name: Apply PediaScale cyan launcher icons
         continue-on-error: true
         run: |

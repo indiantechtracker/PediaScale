@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   CalendarDays,
@@ -32,11 +32,13 @@ import {
 import { evaluateGrowthAssessment } from './lib/whoZScore';
 import type { GrowthIndicatorKey } from './data/whoTables';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { useSystemTheme } from './hooks/useSystemTheme';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { ZScoreView, type ZScoreFormState } from './components/ZScoreView';
 import { AgeCalculatorView } from './components/AgeCalculatorView';
 import { GrowthCurvesView } from './components/GrowthCurvesView';
 import { HistoryView } from './components/HistoryView';
+import { runLiquidStretchAnimation } from './components/SlidingSegment';
 
 type TabKey = 'zscore' | 'age' | 'curves' | 'history';
 
@@ -72,20 +74,80 @@ const NAV_ITEMS: Array<{ key: TabKey; label: string; mobileLabel: string }> = [
 ];
 
 export default function App() {
+  useSystemTheme(); // Automatically mirrors device Light / AMOLED Dark mode
+
   const [activeTab, setActiveTab] = useState<TabKey>('zscore');
   const [prefs, setPrefs] = useState<UserPrefs>(() => loadPrefs());
   const [records, setRecords] = useState<LocalRecord[]>(() => loadRecords());
   const [form, setForm] = useState<ZScoreFormState>(() => createInitialForm());
   const [curveIndicator, setCurveIndicator] = useState<GrowthIndicatorKey>('wfa');
   const isOnline = useOnlineStatus();
+  const scrollRef = useRef<HTMLElement | null>(null);
+  const mobilePillRef = useRef<HTMLDivElement | null>(null);
+  const prevTabIndexRef = useRef<number>(0);
+  const desktopNavRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const desktopIndicatorRef = useRef<HTMLSpanElement | null>(null);
+
+  const activeTabIndex = Math.max(
+    0,
+    NAV_ITEMS.findIndex((item) => item.key === activeTab)
+  );
 
   useEffect(() => {
     savePrefs(prefs);
   }, [prefs]);
 
+  useEffect(() => {
+    if (prevTabIndexRef.current !== activeTabIndex) {
+      runLiquidStretchAnimation(
+        mobilePillRef.current,
+        prevTabIndexRef.current,
+        activeTabIndex,
+        true
+      );
+      prevTabIndexRef.current = activeTabIndex;
+    }
+
+    const activeBtn = desktopNavRefs.current[activeTabIndex];
+    const bar = desktopIndicatorRef.current;
+    if (activeBtn && bar) {
+      const targetLeft = activeBtn.offsetLeft;
+      const targetWidth = Math.max(1, activeBtn.offsetWidth);
+      const currentLeft = parseFloat(bar.dataset.left || String(targetLeft));
+      const currentWidth = Math.max(1, parseFloat(bar.dataset.width || String(targetWidth)));
+      const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      bar.dataset.left = String(targetLeft);
+      bar.dataset.width = String(targetWidth);
+      bar.style.transformOrigin = 'left center';
+      bar.style.width = `${targetWidth}px`;
+      bar.style.transform = `translate3d(${targetLeft}px, 0, 0) scaleX(1)`;
+
+      if (!prefersReduced && typeof bar.animate === 'function' && currentLeft !== targetLeft) {
+        bar.getAnimations().forEach((a) => a.cancel());
+        const goingRight = targetLeft > currentLeft;
+        const midLeft = goingRight ? currentLeft + (targetLeft - currentLeft) * 0.25 : targetLeft;
+        const midRight = goingRight ? targetLeft + targetWidth : currentLeft + currentWidth * 0.75;
+        const startScale = currentWidth / targetWidth;
+        const midScale = Math.max(1, (midRight - midLeft) / targetWidth);
+
+        bar.animate(
+          [
+            { transform: `translate3d(${currentLeft}px, 0, 0) scaleX(${startScale})` },
+            { offset: 0.38, transform: `translate3d(${midLeft}px, 0, 0) scaleX(${midScale})` },
+            { transform: `translate3d(${targetLeft}px, 0, 0) scaleX(1)` },
+          ],
+          { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+      }
+    }
+  }, [activeTabIndex]);
+
   const switchTab = (next: TabKey) => {
     setActiveTab(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const persistRecords = (next: LocalRecord[]): boolean => {
@@ -204,44 +266,52 @@ export default function App() {
   };
 
   return (
-    <div className="cyan-canvas-bg min-h-screen text-[#082F3C] flex flex-col">
-      {/* Strict 3-Zone Single-Row Top Bar with Cyan frosted polish */}
-      <header className="sticky top-0 z-30 border-b border-[#CBE8F0] bg-white/88 backdrop-blur-md pt-safe no-print">
+    <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden text-[var(--text-primary)]">
+      {/* Static GPU-isolated liquid ambient background — zero scroll repaint cost */}
+      <div className="liquid-ambient-bg" aria-hidden="true" />
+
+      {/* Top Navigation Bar (normal flex row shrink-0, never clips/collides on Android WebView) */}
+      <header className="liquid-bar liquid-header-border relative z-20 shrink-0 pt-safe no-print">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-          {/* Zone 1: Single-element brand wordmark */}
+          {/* Zone 1: Single-element wordmark */}
           <button
             type="button"
             onClick={() => switchTab('zscore')}
-            className="tactile-press text-lg font-bold tracking-tight text-[#0E7490] whitespace-nowrap shrink-0 cursor-pointer"
+            className="tactile-press text-lg font-bold tracking-tight text-[var(--text-accent-strong)] whitespace-nowrap shrink-0 cursor-pointer"
           >
             PediaScale
           </button>
 
-          {/* Zone 2: 4 clean single-line text nav links (desktop) */}
+          {/* Zone 2: Desktop single-line text nav links with stretching liquid underline */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-7"
+            className="relative hidden lg:flex items-center gap-7"
           >
-            {NAV_ITEMS.map((item) => {
+            {NAV_ITEMS.map((item, idx) => {
               const active = activeTab === item.key;
               return (
                 <button
                   key={item.key}
+                  ref={(el) => {
+                    desktopNavRefs.current[idx] = el;
+                  }}
                   type="button"
                   onClick={() => switchTab(item.key)}
-                  className={`relative py-4 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active ? 'text-[#0891B2]' : 'text-[#2C5968] hover:text-[#082F3C]'
+                  className={`relative py-4 text-sm font-semibold transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'text-[var(--text-accent)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {item.label}
-                  <span
-                    className={`absolute inset-x-0 bottom-0 h-[2.5px] rounded-t-full bg-gradient-to-r from-[#0891B2] to-[#06B6D4] transition-all duration-200 ${
-                      active ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-50'
-                    }`}
-                  />
                 </button>
               );
             })}
+            <span
+              ref={desktopIndicatorRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 left-0 h-[3px] rounded-t-full bg-gradient-to-r from-[#0891B2] via-[#06B6D4] to-[#22D3EE]"
+            />
           </nav>
 
           {/* Zone 3: Single primary action */}
@@ -254,122 +324,143 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content Stage with smooth view transition keyed by activeTab */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-24 sm:px-6 sm:pt-6 lg:px-8 lg:pb-12">
-        <div key={activeTab} className="animate-view-enter">
-          {activeTab === 'zscore' && (
-            <ZScoreView
-              form={form}
-              setForm={setForm}
-              weightUnit={prefs.weightUnit}
-              lengthUnit={prefs.lengthUnit}
-              onChangeWeightUnit={(u) => setPrefs((p) => ({ ...p, weightUnit: u }))}
-              onChangeLengthUnit={(u) => setPrefs((p) => ({ ...p, lengthUnit: u }))}
-              onSaveRecord={handleSaveRecord}
-              onOpenAgeCalculator={() => switchTab('age')}
-              onInspectCurve={(indicator) => {
-                setCurveIndicator(indicator);
-                switchTab('curves');
-              }}
-              onReset={handleResetForm}
-            />
+      {/* Isolated Scroll Plane (silky momentum scroll, prevents bottom bar blanking on Android WebView!) */}
+      <main
+        ref={scrollRef}
+        className="app-scroll-plane relative z-10 flex-1 overflow-y-auto overflow-x-hidden"
+      >
+        <div className="mx-auto w-full max-w-7xl px-4 pt-4 pb-8 sm:px-6 sm:pt-6 lg:px-8 lg:pb-10">
+          <div key={activeTab} className="animate-view-enter">
+            {activeTab === 'zscore' && (
+              <ZScoreView
+                form={form}
+                setForm={setForm}
+                weightUnit={prefs.weightUnit}
+                lengthUnit={prefs.lengthUnit}
+                onChangeWeightUnit={(u) => setPrefs((p) => ({ ...p, weightUnit: u }))}
+                onChangeLengthUnit={(u) => setPrefs((p) => ({ ...p, lengthUnit: u }))}
+                onSaveRecord={handleSaveRecord}
+                onOpenAgeCalculator={() => switchTab('age')}
+                onInspectCurve={(indicator) => {
+                  setCurveIndicator(indicator);
+                  switchTab('curves');
+                }}
+                onReset={handleResetForm}
+              />
+            )}
+
+            {activeTab === 'age' && (
+              <AgeCalculatorView
+                birthDate={form.birthDate}
+                targetDate={form.measurementDate}
+                childName={form.childName}
+                sex={form.sex}
+                onChangeBirthDate={(d) => setForm((p) => ({ ...p, birthDate: d, ageMode: 'dates' }))}
+                onChangeTargetDate={(d) => setForm((p) => ({ ...p, measurementDate: d }))}
+                onChangeChildName={(n) => setForm((p) => ({ ...p, childName: n }))}
+                onSaveRecord={handleSaveRecord}
+                onSendToZScore={() => {
+                  setForm((p) => ({ ...p, ageMode: 'dates' }));
+                  switchTab('zscore');
+                }}
+              />
+            )}
+
+            {activeTab === 'curves' && (
+              <GrowthCurvesView
+                selectedIndicator={curveIndicator}
+                onSelectIndicator={setCurveIndicator}
+                sex={form.sex}
+                onSelectSex={(s) => setForm((p) => ({ ...p, sex: s }))}
+                currentPointMap={currentPointMap}
+                savedRecords={records}
+              />
+            )}
+
+            {activeTab === 'history' && (
+              <HistoryView
+                records={records}
+                onLoadRecord={handleLoadRecord}
+                onDeleteRecord={handleDeleteRecord}
+                onClearAll={handleClearAll}
+                onImportRecords={handleImportRecords}
+              />
+            )}
+          </div>
+
+          {/* Calm offline banner (flows inside scroll plane or anchored cleanly) */}
+          {!isOnline && (
+            <div
+              role="status"
+              className="glass-card mt-5 inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-medium text-[var(--text-accent-strong)] no-print"
+            >
+              <WifiOff className="h-3.5 w-3.5 text-[var(--text-accent)]" />
+              <span>Offline · Running locally from device storage</span>
+            </div>
           )}
 
-          {activeTab === 'age' && (
-            <AgeCalculatorView
-              birthDate={form.birthDate}
-              targetDate={form.measurementDate}
-              childName={form.childName}
-              sex={form.sex}
-              onChangeBirthDate={(d) => setForm((p) => ({ ...p, birthDate: d, ageMode: 'dates' }))}
-              onChangeTargetDate={(d) => setForm((p) => ({ ...p, measurementDate: d }))}
-              onChangeChildName={(n) => setForm((p) => ({ ...p, childName: n }))}
-              onSaveRecord={handleSaveRecord}
-              onSendToZScore={() => {
-                setForm((p) => ({ ...p, ageMode: 'dates' }));
-                switchTab('zscore');
-              }}
-            />
-          )}
-
-          {activeTab === 'curves' && (
-            <GrowthCurvesView
-              selectedIndicator={curveIndicator}
-              onSelectIndicator={setCurveIndicator}
-              sex={form.sex}
-              onSelectSex={(s) => setForm((p) => ({ ...p, sex: s }))}
-              currentPointMap={currentPointMap}
-              savedRecords={records}
-            />
-          )}
-
-          {activeTab === 'history' && (
-            <HistoryView
-              records={records}
-              onLoadRecord={handleLoadRecord}
-              onDeleteRecord={handleDeleteRecord}
-              onClearAll={handleClearAll}
-              onImportRecords={handleImportRecords}
-            />
-          )}
+          {/* Quiet Desktop Footer */}
+          <footer className="mt-8 hidden border-t glass-divider pt-5 text-xs text-[var(--text-muted)] lg:flex items-center justify-between gap-4 no-print">
+            <span>PediaScale · Local offline calculation &amp; device-only storage</span>
+            <span>WHO Child Growth Standards (2006) &amp; Growth Reference (2007)</span>
+          </footer>
         </div>
       </main>
 
-      {/* Quiet Footer (Desktop) */}
-      <footer className="hidden lg:block border-t border-[#CBE8F0] bg-white/70 no-print">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-8 py-4 text-xs text-[#4B7888]">
-          <span>PediaScale · Local offline calculation &amp; device-only storage</span>
-          <span>WHO Child Growth Standards (2006) &amp; Growth Reference (2007)</span>
-        </div>
-      </footer>
-
-      {/* Mobile Bottom Tab Bar (Thumb-zone navigation, compact height ≤ 15% cap) */}
+      {/* Mobile Bottom Tab Bar — normal flex row shrink-0 with liquid stretching droplet */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[#CBE8F0] bg-white/92 backdrop-blur-md pb-safe lg:hidden no-print"
+        className="liquid-bar liquid-footer-border relative z-20 shrink-0 pb-safe lg:hidden no-print"
       >
-        {NAV_ITEMS.map((item) => {
-          const active = activeTab === item.key;
-          const Icon =
-            item.key === 'zscore'
-              ? Activity
-              : item.key === 'age'
-              ? CalendarDays
-              : item.key === 'curves'
-              ? TrendingUp
-              : History;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => switchTab(item.key)}
-              className={`tactile-press flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer ${
-                active ? 'text-[#0891B2]' : 'text-[#4B7888]'
-              }`}
+        <div className="relative grid grid-cols-4 px-2 pt-1.5 select-none">
+          {/* Gliding & stretching liquid glass droplet */}
+          <div className="pointer-events-none absolute inset-x-2 top-1.5 bottom-0" aria-hidden="true">
+            <div
+              ref={mobilePillRef}
+              style={{
+                width: `${100 / NAV_ITEMS.length}%`,
+                transform: `translate3d(${activeTabIndex * 100}%, 0, 0) scaleX(1) scaleY(1)`,
+                transformOrigin: 'left center',
+                willChange: 'transform',
+              }}
+              className="flex h-full items-start justify-center pt-0.5"
             >
-              <span
-                className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors duration-200 ${
-                  active ? 'bg-[#CFFAFE] text-[#0E7490]' : 'bg-transparent'
+              <div className="liquid-nav-droplet h-9 w-[calc(100%-10px)] max-w-[68px] rounded-full" />
+            </div>
+          </div>
+
+          {NAV_ITEMS.map((item) => {
+            const active = activeTab === item.key;
+            const Icon =
+              item.key === 'zscore'
+                ? Activity
+                : item.key === 'age'
+                ? CalendarDays
+                : item.key === 'curves'
+                ? TrendingUp
+                : History;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => switchTab(item.key)}
+                className={`relative z-10 flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors duration-200 active:scale-[0.94] cursor-pointer ${
+                  active ? 'text-[var(--text-accent-strong)] dark:text-[#67E8F9]' : 'text-[var(--text-muted)]'
                 }`}
               >
-                <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.3 : 1.85} />
-              </span>
-              <span className="whitespace-nowrap">{item.mobileLabel}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Calm offline notification shown strictly when browser has no network */}
-      {!isOnline && (
-        <div
-          role="status"
-          className="animate-card-rise fixed bottom-20 left-4 z-50 inline-flex items-center gap-2 rounded-xl border border-[#67E8F9] bg-white px-3.5 py-2 text-xs font-medium text-[#0E7490] shadow-md shadow-[#0891B2]/15 lg:bottom-5 no-print"
-        >
-          <WifiOff className="h-3.5 w-3.5 text-[#0891B2]" />
-          <span>Offline · Running locally from device storage</span>
+                <span
+                  className={`flex h-8 w-12 items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.32,1.35,0.45,1)] ${
+                    active ? '-translate-y-0.5 scale-110' : 'translate-y-0 scale-100'
+                  }`}
+                >
+                  <Icon className="h-[20px] w-[20px]" strokeWidth={active ? 2.35 : 1.8} />
+                </span>
+                <span className="whitespace-nowrap">{item.mobileLabel}</span>
+              </button>
+            );
+          })}
         </div>
-      )}
+      </nav>
     </div>
   );
 }

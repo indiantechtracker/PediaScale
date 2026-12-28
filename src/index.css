@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @import "@fontsource/plus-jakarta-sans/400.css";
 @import "@fontsource/plus-jakarta-sans/500.css";
 @import "@fontsource/plus-jakarta-sans/600.css";
@@ -10,30 +11,119 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
 
-  --color-canvas: #EEF8FB;
-  --color-surface: #FFFFFF;
-  --color-subtle: #E6F5F9;
-  --color-line: #CBE8F0;
-  --color-ink: #082F3C;
-  --color-ink-muted: #2C5968;
-  --color-ink-subtle: #4B7888;
-  --color-cyan-brand: #0891B2;
-  --color-cyan-bright: #06B6D4;
-  --color-cyan-hover: #0E7490;
-  --color-cyan-deep: #155E75;
-  --color-cyan-tint: #ECFEFF;
-  --color-cyan-soft: #CFFAFE;
+/* Semantic Design Tokens — Light (Cyan Liquid Glass) */
+:root {
+  color-scheme: light;
+  --bg-base: #EBF7FB;
+  --bg-glow-1: rgba(6, 182, 212, 0.24);
+  --bg-glow-2: rgba(56, 189, 248, 0.16);
+  --bg-glow-3: rgba(14, 116, 144, 0.12);
+
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-rim: rgba(8, 145, 178, 0.18);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(8, 145, 178, 0.06);
+  --glass-shadow: 0 12px 32px -12px rgba(8, 145, 178, 0.16), 0 2px 8px -2px rgba(8, 145, 178, 0.06);
+
+  --bar-bg: rgba(244, 252, 255, 0.88);
+  --bar-border: rgba(8, 145, 178, 0.14);
+
+  --surface-subtle: rgba(224, 246, 252, 0.78);
+  --surface-input: rgba(248, 253, 255, 0.9);
+  --border-input: rgba(8, 145, 178, 0.22);
+  --divider: rgba(8, 145, 178, 0.11);
+
+  --text-primary: #072A36;
+  --text-secondary: #265363;
+  --text-muted: #4B7888;
+  --text-accent: #0891B2;
+  --text-accent-strong: #0E7490;
+
+  --hero-bg: linear-gradient(135deg, rgba(8, 145, 178, 0.92) 0%, rgba(14, 116, 144, 0.95) 55%, rgba(21, 94, 117, 0.98) 100%);
+  --hero-border: rgba(165, 243, 252, 0.45);
+  --hero-shadow: 0 16px 36px -14px rgba(8, 145, 178, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+
+  /* Chart variables */
+  --chart-bg: rgba(255, 255, 255, 0.65);
+  --chart-border: rgba(8, 145, 178, 0.2);
+  --chart-grid: rgba(8, 145, 178, 0.09);
+  --chart-axis: #4B7888;
+  --chart-axis-title: #265363;
+  --chart-band: rgba(6, 182, 212, 0.12);
+  --chart-median: #0891B2;
+  --chart-sd1: #64748B;
+  --chart-sd2: #D97706;
+  --chart-sd3: #DC2626;
+  --chart-history: #072A36;
+  --chart-dot-fill: #06B6D4;
+  --chart-dot-stroke: #FFFFFF;
+}
+
+/* Semantic Design Tokens — True AMOLED Pure Black Dark Mode */
+.dark {
+  color-scheme: dark;
+  --bg-base: #000000;
+  --bg-glow-1: rgba(6, 182, 212, 0.13);
+  --bg-glow-2: rgba(14, 116, 144, 0.09);
+  --bg-glow-3: rgba(34, 211, 238, 0.05);
+
+  --glass-bg: rgba(10, 17, 22, 0.78);
+  --glass-bg-strong: rgba(12, 20, 26, 0.9);
+  --glass-border: rgba(34, 211, 238, 0.16);
+  --glass-rim: rgba(34, 211, 238, 0.2);
+  --glass-highlight: inset 0 1px 0 rgba(207, 250, 254, 0.09), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  --glass-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(34, 211, 238, 0.06);
+
+  --bar-bg: rgba(5, 10, 13, 0.9);
+  --bar-border: rgba(34, 211, 238, 0.16);
+
+  --surface-subtle: rgba(16, 28, 36, 0.88);
+  --surface-input: rgba(6, 12, 16, 0.94);
+  --border-input: rgba(34, 211, 238, 0.22);
+  --divider: rgba(34, 211, 238, 0.12);
+
+  --text-primary: #EEFCFF;
+  --text-secondary: #A3D1DF;
+  --text-muted: #6FA2B2;
+  --text-accent: #22D3EE;
+  --text-accent-strong: #67E8F9;
+
+  --hero-bg: linear-gradient(135deg, rgba(8, 51, 68, 0.92) 0%, rgba(14, 116, 144, 0.78) 60%, rgba(6, 182, 212, 0.42) 100%);
+  --hero-border: rgba(34, 211, 238, 0.34);
+  --hero-shadow: 0 18px 40px -14px rgba(6, 182, 212, 0.22), inset 0 1px 0 rgba(165, 243, 252, 0.24);
+
+  /* Chart variables (AMOLED) */
+  --chart-bg: rgba(4, 8, 11, 0.9);
+  --chart-border: rgba(34, 211, 238, 0.2);
+  --chart-grid: rgba(34, 211, 238, 0.1);
+  --chart-axis: #7BB0C0;
+  --chart-axis-title: #A3D1DF;
+  --chart-band: rgba(34, 211, 238, 0.1);
+  --chart-median: #22D3EE;
+  --chart-sd1: #94A3B8;
+  --chart-sd2: #FBBF24;
+  --chart-sd3: #F87171;
+  --chart-history: #E2FAFF;
+  --chart-dot-fill: #22D3EE;
+  --chart-dot-stroke: #000000;
 }
 
 @layer base {
   html,
-  body {
+  body,
+  #root {
+    height: 100%;
     font-family: var(--font-sans);
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--bg-base);
+    color: var(--text-primary);
     -webkit-tap-highlight-color: transparent;
-    overscroll-behavior-y: contain;
+  }
+
+  body {
+    overflow: hidden;
   }
 
   button,
@@ -42,7 +132,7 @@
   select,
   textarea {
     &:focus-visible {
-      outline: 2px solid #06B6D4;
+      outline: 2px solid #22D3EE;
       outline-offset: 2px;
     }
   }
@@ -52,27 +142,158 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Safe-area insets for modern notched smartphones */
+/* Safe-area insets for modern notched & edge-to-edge Android/iOS phones */
 .pt-safe {
-  padding-top: env(safe-area-inset-top);
+  padding-top: max(0px, env(safe-area-inset-top));
 }
 .pb-safe {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
 }
 
-/* Smooth Cyan Ambient Canvas */
-.cyan-canvas-bg {
-  background-color: #EEF8FB;
+/* Fixed Ambient Liquid Glass Backdrop (never repaints during scrolling!) */
+.liquid-ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background-color: var(--bg-base);
   background-image:
-    radial-gradient(ellipse 80% 45% at 50% -8%, rgba(6, 182, 212, 0.16), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 100% 35%, rgba(34, 211, 238, 0.1), transparent 70%);
+    radial-gradient(ellipse 90% 45% at 20% -5%, var(--bg-glow-1), transparent 65%),
+    radial-gradient(ellipse 70% 42% at 92% 18%, var(--bg-glow-2), transparent 62%),
+    radial-gradient(ellipse 80% 48% at 50% 108%, var(--bg-glow-3), transparent 65%);
+  transform: translate3d(0, 0, 0);
 }
 
-/* Smooth Compositor-Only Animations */
+/* True Isolated Scroll Plane — prevents Android WebView fixed-bar blanking & jitter */
+.app-scroll-plane {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  touch-action: pan-y;
+}
+
+/* Liquid Glass Chrome (Header & Bottom Bar — isolated GPU layer, non-fixed so never blanks!) */
+.liquid-bar {
+  background-color: var(--bar-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+.liquid-header-border {
+  border-bottom: 1px solid var(--bar-border);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+}
+.dark .liquid-header-border {
+  box-shadow: inset 0 -1px 0 rgba(34, 211, 238, 0.08);
+}
+
+.liquid-footer-border {
+  border-top: 1px solid var(--bar-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 -10px 26px -14px rgba(8, 145, 178, 0.2);
+}
+.dark .liquid-footer-border {
+  box-shadow: inset 0 1px 0 rgba(34, 211, 238, 0.14), 0 -12px 30px -10px rgba(0, 0, 0, 0.95);
+}
+
+/* Liquid Glass Card Surface — crisp specular rim, silky 60-120fps on Android WebView */
+.glass-card {
+  position: relative;
+  background-color: var(--glass-bg);
+  background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(6, 182, 212, 0.04) 100%);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 220ms ease,
+    background-color 200ms ease;
+}
+
+.dark .glass-card {
+  background-image: linear-gradient(165deg, rgba(34, 211, 238, 0.07) 0%, rgba(10, 17, 22, 0.25) 45%, rgba(0, 0, 0, 0.2) 100%);
+}
+
+@media (min-width: 769px) {
+  .glass-card {
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+}
+
+.glass-card-hover:hover {
+  border-color: rgba(6, 182, 212, 0.48);
+  transform: translate3d(0, -1px, 0);
+}
+
+.glass-hero {
+  background: var(--hero-bg);
+  border: 1px solid var(--hero-border);
+  box-shadow: var(--hero-shadow);
+  color: #FFFFFF;
+}
+
+.glass-subtle {
+  background-color: var(--surface-subtle);
+  box-shadow: inset 0 1px 2px rgba(8, 145, 178, 0.06);
+}
+.dark .glass-subtle {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(34, 211, 238, 0.08);
+}
+
+.glass-active-segment {
+  background-color: #FFFFFF;
+  color: #0891B2;
+  box-shadow: 0 2px 10px -2px rgba(8, 145, 178, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+.dark .glass-active-segment {
+  background-color: #0D2632;
+  color: #67E8F9;
+  box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(103, 232, 249, 0.26);
+}
+
+.glass-cyan-pill {
+  background-image: linear-gradient(135deg, #0891B2 0%, #06B6D4 55%, #0891B2 100%);
+  box-shadow: 0 6px 16px -6px rgba(8, 145, 178, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+.dark .glass-cyan-pill {
+  background-image: linear-gradient(135deg, #0E7490 0%, #06B6D4 55%, #0891B2 100%);
+  box-shadow: 0 6px 20px -6px rgba(6, 182, 212, 0.45), inset 0 1px 0 rgba(207, 250, 254, 0.38);
+}
+
+.liquid-nav-droplet {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(207, 250, 254, 0.78) 100%);
+  border: 1px solid rgba(6, 182, 212, 0.26);
+  box-shadow: 0 4px 14px -4px rgba(8, 145, 178, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.dark .liquid-nav-droplet {
+  background-image: linear-gradient(180deg, rgba(34, 211, 238, 0.24) 0%, rgba(8, 145, 178, 0.16) 100%);
+  border: 1px solid rgba(103, 232, 249, 0.32);
+  box-shadow: 0 4px 16px -4px rgba(6, 182, 212, 0.28), inset 0 1px 0 rgba(207, 250, 254, 0.24);
+}
+
+.glass-input {
+  background-color: var(--surface-input);
+  border: 1px solid var(--border-input);
+  color: var(--text-primary);
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.glass-input:focus {
+  border-color: #06B6D4;
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+  outline: none;
+}
+
+.glass-divider {
+  border-color: var(--divider);
+}
+
+/* Smooth GPU-only Animations */
 @keyframes viewEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
@@ -83,7 +304,7 @@
 @keyframes cardRise {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.985);
+    transform: translate3d(0, 12px, 0) scale(0.985);
   }
   to {
     opacity: 1;
@@ -94,7 +315,7 @@
 @keyframes modalPop {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.96);
+    transform: translate3d(0, 20px, 0) scale(0.96);
   }
   to {
     opacity: 1;
@@ -112,15 +333,15 @@
 }
 
 .animate-view-enter {
-  animation: viewEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: viewEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-card-rise {
-  animation: cardRise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cardRise 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-modal-pop {
-  animation: modalPop 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modalPop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-backdrop-fade {
@@ -128,39 +349,18 @@
 }
 
 .tactile-press {
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 180ms ease,
     border-color 180ms ease,
     color 180ms ease,
-    box-shadow 180ms ease;
+    opacity 180ms ease;
 }
 
 .tactile-press:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
-.cyan-card {
-  border: 1px solid #CBE8F0;
-  background-color: #FFFFFF;
-  box-shadow: 0 2px 10px -4px rgba(8, 145, 178, 0.08);
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 180ms ease,
-    box-shadow 200ms ease;
-}
-
-.cyan-card-interactive:hover {
-  border-color: #67E8F9;
-  box-shadow: 0 8px 22px -10px rgba(8, 145, 178, 0.18);
-  transform: translate3d(0, -1px, 0);
-}
-
-.cyan-hero-surface {
-  background: linear-gradient(135deg, #0891B2 0%, #0E7490 55%, #155E75 100%);
-  color: #FFFFFF;
-  box-shadow: 0 12px 28px -12px rgba(8, 145, 178, 0.45);
-}
-
-/* Prevent iOS Safari zoom on input focus while maintaining clean desktop scale */
+/* Prevent iOS/Android WebView auto-zoom on form focus */
 @media (max-width: 640px) {
   input[type="text"],
   input[type="number"],
@@ -171,7 +371,6 @@
   }
 }
 
-/* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .animate-view-enter,
   .animate-card-rise,
@@ -180,32 +379,37 @@
     animation: none !important;
   }
   .tactile-press,
-  .cyan-card,
+  .glass-card,
   .z-marker-glide {
     transition: none !important;
   }
 }
 
 @media print {
+  body,
+  html,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    color: #072A36 !important;
+  }
+  .liquid-ambient-bg,
   header,
   nav,
   .no-print {
     display: none !important;
   }
-  body,
-  .cyan-canvas-bg {
-    background: #FFFFFF !important;
-    background-image: none !important;
+  .app-scroll-plane {
+    overflow: visible !important;
+    height: auto !important;
   }
-  .cyan-hero-surface {
+  .glass-card,
+  .glass-hero {
     background: #FFFFFF !important;
-    color: #082F3C !important;
+    color: #072A36 !important;
     border: 1px solid #CBE8F0 !important;
     box-shadow: none !important;
-  }
-  main {
-    max-width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
+    backdrop-filter: none !important;
   }
 }

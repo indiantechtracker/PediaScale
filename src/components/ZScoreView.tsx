@@ -30,6 +30,7 @@ import {
 } from '../lib/storage';
 import type { GrowthIndicatorKey } from '../data/whoTables';
 import { ZScoreScaleBar } from './ZScoreScaleBar';
+import { SlidingSegment } from './SlidingSegment';
 
 export interface ZScoreFormState {
   childName: string;
@@ -60,13 +61,13 @@ interface ZScoreViewProps {
 function toneTextClass(tone: SeverityTone): string {
   switch (tone) {
     case 'critical':
-      return 'text-[#B91C1C]';
+      return 'text-[#B91C1C] dark:text-[#F87171]';
     case 'caution':
-      return 'text-[#B45309]';
+      return 'text-[#B45309] dark:text-[#FBBF24]';
     case 'neutral':
-      return 'text-[#0284C7]';
+      return 'text-[#0284C7] dark:text-[#38BDF8]';
     default:
-      return 'text-[#0E7490]';
+      return 'text-[#0E7490] dark:text-[#22D3EE]';
   }
 }
 
@@ -207,12 +208,12 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
       <article
         key={r.indicator}
         style={{ animationDelay: `${index * 45}ms` }}
-        className="animate-card-rise cyan-card cyan-card-interactive rounded-3xl p-5"
+        className="animate-card-rise glass-card glass-card-hover rounded-3xl p-5"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-[#082F3C]">{r.label}</h3>
-            <p className="mt-0.5 text-xs text-[#4B7888]">
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">{r.label}</h3>
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
               {r.sourceStandard}
               <span className="mx-1.5" aria-hidden="true">·</span>
               {r.measuredValue.toFixed(decimals)} {r.unit}
@@ -227,7 +228,7 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
           <button
             type="button"
             onClick={() => onInspectCurve(r.indicator)}
-            className="tactile-press no-print inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#ECFEFF] px-3 py-1.5 text-xs font-medium text-[#0E7490] hover:bg-[#CFFAFE] whitespace-nowrap shrink-0 cursor-pointer"
+            className="tactile-press no-print inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#06B6D4]/12 px-3 py-1.5 text-xs font-semibold text-[var(--text-accent-strong)] hover:bg-[#06B6D4]/22 dark:bg-[#22D3EE]/14 dark:hover:bg-[#22D3EE]/24 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <TrendingUp className="h-3.5 w-3.5" />
             <span>Curve</span>
@@ -236,10 +237,10 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
 
         <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3">
           <div className="flex items-baseline gap-2">
-            <span className="font-mono text-[32px] font-semibold leading-none tracking-tight text-[#082F3C] tabular-nums sm:text-4xl">
+            <span className="font-mono text-[32px] font-semibold leading-none tracking-tight text-[var(--text-primary)] tabular-nums sm:text-4xl">
               {formatZScore(r.zScore)}
             </span>
-            <span className="font-mono text-xs font-medium text-[#4B7888]">SD</span>
+            <span className="font-mono text-xs font-medium text-[var(--text-muted)]">SD</span>
           </div>
           <div className="text-right">
             <div className={`text-sm font-semibold ${toneTextClass(r.tone)}`}>
@@ -248,7 +249,7 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
               </span>
               {r.classification}
             </div>
-            <div className="mt-0.5 font-mono text-xs text-[#4B7888] tabular-nums">
+            <div className="mt-0.5 font-mono text-xs text-[var(--text-muted)] tabular-nums">
               {formatPercentile(r.percentile)} percentile
             </div>
           </div>
@@ -256,8 +257,8 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
 
         <ZScoreScaleBar zScore={r.zScore} tone={r.tone} isBmiOrWfh={isBmiOrWfh} />
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6F5F9] pt-3 text-xs text-[#2C5968]">
-          <span className="font-mono tabular-nums text-[#4B7888]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t glass-divider pt-3 text-xs text-[var(--text-secondary)]">
+          <span className="font-mono tabular-nums text-[var(--text-muted)]">
             −2 SD {r.sdMinus2.toFixed(decimals)}
             <span className="mx-1.5" aria-hidden="true">·</span>
             Median {r.M.toFixed(decimals)}
@@ -265,7 +266,7 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
             +2 SD {r.sdPlus2.toFixed(decimals)} {r.unit}
           </span>
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#4B7888]">{r.clinicalNote}</p>
+        <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">{r.clinicalNote}</p>
       </article>
     );
   };
@@ -275,19 +276,19 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
       {/* Left Input Column */}
       <section
         aria-label="Child measurement inputs"
-        className="cyan-card rounded-3xl p-5 sm:p-6 lg:col-span-5 xl:col-span-4 no-print"
+        className="glass-card rounded-3xl p-5 sm:p-6 lg:col-span-5 xl:col-span-4 no-print"
       >
-        <div className="flex items-center justify-between gap-4 border-b border-[#E6F5F9] pb-4">
+        <div className="flex items-center justify-between gap-4 border-b glass-divider pb-4">
           <div>
-            <h2 className="text-lg font-semibold text-[#082F3C]">Child Measurements</h2>
-            <p className="mt-0.5 text-xs text-[#4B7888]">
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">Child Measurements</h2>
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
               WHO 2006 (0–5 yrs) &amp; 2007 (5–19 yrs)
             </p>
           </div>
           <button
             type="button"
             onClick={onReset}
-            className="tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-[#2C5968] hover:bg-[#ECFEFF] hover:text-[#0891B2] cursor-pointer"
+            className="tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[#06B6D4]/12 hover:text-[var(--text-accent)] cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -297,59 +298,43 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
         <div className="mt-5 space-y-5">
           {/* Sex Selector */}
           <div>
-            <label className="block text-sm font-medium text-[#082F3C]">Sex</label>
-            <div className="mt-2 grid grid-cols-2 gap-1 rounded-2xl bg-[#E6F5F9] p-1">
-              {(['girl', 'boy'] as Sex[]).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setForm((prev) => ({ ...prev, sex: s }))}
-                  className={`tactile-press min-h-[46px] rounded-xl text-sm font-semibold cursor-pointer ${
-                    form.sex === s
-                      ? 'bg-gradient-to-r from-[#0891B2] to-[#06B6D4] text-white shadow-sm shadow-[#0891B2]/20'
-                      : 'text-[#2C5968] hover:text-[#082F3C]'
-                  }`}
-                >
-                  {s === 'girl' ? 'Girl' : 'Boy'}
-                </button>
-              ))}
-            </div>
+            <label className="block text-sm font-medium text-[var(--text-primary)]">Sex</label>
+            <SlidingSegment<Sex>
+              className="mt-2"
+              ariaLabel="Sex"
+              variant="cyan"
+              size="lg"
+              value={form.sex}
+              onChange={(s) => setForm((prev) => ({ ...prev, sex: s }))}
+              options={[
+                { value: 'girl', label: 'Girl' },
+                { value: 'boy', label: 'Boy' },
+              ]}
+            />
           </div>
 
           {/* Age Entry Mode */}
           <div>
             <div className="flex items-center justify-between gap-2">
-              <label className="text-sm font-medium text-[#082F3C]">Age entry</label>
-              <div className="flex items-center gap-0.5 rounded-xl bg-[#E6F5F9] p-1 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setForm((prev) => ({ ...prev, ageMode: 'dates' }))}
-                  className={`tactile-press min-h-[34px] rounded-lg px-3 font-medium cursor-pointer ${
-                    form.ageMode === 'dates'
-                      ? 'bg-white text-[#0891B2] shadow-xs'
-                      : 'text-[#4B7888] hover:text-[#082F3C]'
-                  }`}
-                >
-                  By dates
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setForm((prev) => ({ ...prev, ageMode: 'manual' }))}
-                  className={`tactile-press min-h-[34px] rounded-lg px-3 font-medium cursor-pointer ${
-                    form.ageMode === 'manual'
-                      ? 'bg-white text-[#0891B2] shadow-xs'
-                      : 'text-[#4B7888] hover:text-[#082F3C]'
-                  }`}
-                >
-                  By months
-                </button>
-              </div>
+              <label className="text-sm font-medium text-[var(--text-primary)]">Age entry</label>
+              <SlidingSegment<'dates' | 'manual'>
+                ariaLabel="Age entry mode"
+                variant="glass"
+                size="sm"
+                fullWidth={false}
+                value={form.ageMode}
+                onChange={(mode) => setForm((prev) => ({ ...prev, ageMode: mode }))}
+                options={[
+                  { value: 'dates', label: 'By dates' },
+                  { value: 'manual', label: 'By months' },
+                ]}
+              />
             </div>
 
             {form.ageMode === 'dates' ? (
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="z-dob" className="block text-xs font-medium text-[#2C5968]">
+                  <label htmlFor="z-dob" className="block text-xs font-medium text-[var(--text-secondary)]">
                     Birth date
                   </label>
                   <input
@@ -358,12 +343,12 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
                     max={form.measurementDate || getTodayISO()}
                     value={form.birthDate}
                     onChange={(e) => setForm((prev) => ({ ...prev, birthDate: e.target.value }))}
-                    className="mt-1 min-h-[48px] w-full rounded-xl border border-[#CBE8F0] bg-[#F8FDFF] px-3.5 py-2 font-mono text-sm text-[#082F3C] tabular-nums transition-colors focus:border-[#06B6D4] focus:bg-white"
+                    className="glass-input mt-1 min-h-[48px] w-full rounded-xl px-3.5 py-2 font-mono text-sm tabular-nums"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between">
-                    <label htmlFor="z-mdate" className="block text-xs font-medium text-[#2C5968]">
+                    <label htmlFor="z-mdate" className="block text-xs font-medium text-[var(--text-secondary)]">
                       Today&apos;s date
                     </label>
                     <button
@@ -371,7 +356,7 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
                       onClick={() =>
                         setForm((prev) => ({ ...prev, measurementDate: getTodayISO() }))
                       }
-                      className="text-xs font-semibold text-[#0891B2] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[var(--text-accent)] hover:underline cursor-pointer"
                     >
                       Today
                     </button>
@@ -383,18 +368,18 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, measurementDate: e.target.value }))
                     }
-                    className="mt-1 min-h-[48px] w-full rounded-xl border border-[#CBE8F0] bg-[#F8FDFF] px-3.5 py-2 font-mono text-sm text-[#082F3C] tabular-nums transition-colors focus:border-[#06B6D4] focus:bg-white"
+                    className="glass-input mt-1 min-h-[48px] w-full rounded-xl px-3.5 py-2 font-mono text-sm tabular-nums"
                   />
                 </div>
                 {!ageCalc.isValid && form.birthDate && form.measurementDate && (
-                  <p className="sm:col-span-2 text-xs font-medium text-[#B91C1C]">
+                  <p className="sm:col-span-2 text-xs font-medium text-[#B91C1C] dark:text-[#F87171]">
                     {ageCalc.error}
                   </p>
                 )}
               </div>
             ) : (
               <div className="mt-3">
-                <label htmlFor="z-manual-mo" className="block text-xs font-medium text-[#2C5968]">
+                <label htmlFor="z-manual-mo" className="block text-xs font-medium text-[var(--text-secondary)]">
                   Age in months (0–228)
                 </label>
                 <input
@@ -407,33 +392,31 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
                   placeholder="e.g. 18.0"
                   value={form.manualMonths}
                   onChange={(e) => setForm((prev) => ({ ...prev, manualMonths: e.target.value }))}
-                  className="mt-1 min-h-[48px] w-full rounded-xl border border-[#CBE8F0] bg-[#F8FDFF] px-3.5 py-2 font-mono text-sm text-[#082F3C] tabular-nums transition-colors focus:border-[#06B6D4] focus:bg-white"
+                  className="glass-input mt-1 min-h-[48px] w-full rounded-xl px-3.5 py-2 font-mono text-sm tabular-nums"
                 />
               </div>
             )}
           </div>
 
-          <div className="space-y-4 border-t border-[#E6F5F9] pt-5">
+          <div className="space-y-4 border-t glass-divider pt-5">
             {/* Weight */}
             <div>
               <div className="flex items-center justify-between">
-                <label htmlFor="z-weight" className="text-sm font-medium text-[#082F3C]">
+                <label htmlFor="z-weight" className="text-sm font-medium text-[var(--text-primary)]">
                   Weight
                 </label>
-                <div className="flex items-center gap-0.5 rounded-lg bg-[#E6F5F9] p-0.5 font-mono text-xs">
-                  {(['kg', 'lb'] as const).map((u) => (
-                    <button
-                      key={u}
-                      type="button"
-                      onClick={() => handleUnitWeightToggle(u)}
-                      className={`tactile-press min-h-[30px] rounded-md px-2.5 font-medium cursor-pointer ${
-                        weightUnit === u ? 'bg-white text-[#0891B2] shadow-xs' : 'text-[#4B7888]'
-                      }`}
-                    >
-                      {u}
-                    </button>
-                  ))}
-                </div>
+                <SlidingSegment<'kg' | 'lb'>
+                  ariaLabel="Weight unit"
+                  variant="glass"
+                  size="xs"
+                  fullWidth={false}
+                  value={weightUnit}
+                  onChange={handleUnitWeightToggle}
+                  options={[
+                    { value: 'kg', label: 'kg' },
+                    { value: 'lb', label: 'lb' },
+                  ]}
+                />
               </div>
               <input
                 id="z-weight"
@@ -444,32 +427,30 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
                 placeholder={weightUnit === 'kg' ? 'e.g. 10.20' : 'e.g. 22.5'}
                 value={form.weight}
                 onChange={(e) => setForm((prev) => ({ ...prev, weight: e.target.value }))}
-                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBE8F0] bg-[#F8FDFF] px-3.5 py-2 font-mono text-sm text-[#082F3C] tabular-nums transition-colors focus:border-[#06B6D4] focus:bg-white"
+                className="glass-input mt-1.5 min-h-[48px] w-full rounded-xl px-3.5 py-2 font-mono text-sm tabular-nums"
               />
             </div>
 
             {/* Length / Height */}
             <div>
               <div className="flex items-center justify-between">
-                <label htmlFor="z-height" className="text-sm font-medium text-[#082F3C]">
+                <label htmlFor="z-height" className="text-sm font-medium text-[var(--text-primary)]">
                   {Number.isFinite(effectiveAgeMonths) && effectiveAgeMonths < 24
                     ? 'Length'
                     : 'Height'}
                 </label>
-                <div className="flex items-center gap-0.5 rounded-lg bg-[#E6F5F9] p-0.5 font-mono text-xs">
-                  {(['cm', 'in'] as const).map((u) => (
-                    <button
-                      key={u}
-                      type="button"
-                      onClick={() => handleUnitLengthToggle(u)}
-                      className={`tactile-press min-h-[30px] rounded-md px-2.5 font-medium cursor-pointer ${
-                        lengthUnit === u ? 'bg-white text-[#0891B2] shadow-xs' : 'text-[#4B7888]'
-                      }`}
-                    >
-                      {u}
-                    </button>
-                  ))}
-                </div>
+                <SlidingSegment<'cm' | 'in'>
+                  ariaLabel="Length unit"
+                  variant="glass"
+                  size="xs"
+                  fullWidth={false}
+                  value={lengthUnit}
+                  onChange={handleUnitLengthToggle}
+                  options={[
+                    { value: 'cm', label: 'cm' },
+                    { value: 'in', label: 'in' },
+                  ]}
+                />
               </div>
               <input
                 id="z-height"
@@ -480,31 +461,27 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
                 placeholder={lengthUnit === 'cm' ? 'e.g. 80.7' : 'e.g. 31.8'}
                 value={form.height}
                 onChange={(e) => setForm((prev) => ({ ...prev, height: e.target.value }))}
-                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBE8F0] bg-[#F8FDFF] px-3.5 py-2 font-mono text-sm text-[#082F3C] tabular-nums transition-colors focus:border-[#06B6D4] focus:bg-white"
+                className="glass-input mt-1.5 min-h-[48px] w-full rounded-xl px-3.5 py-2 font-mono text-sm tabular-nums"
               />
-              <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-[#E6F5F9] p-1">
-                {(['recumbent', 'standing'] as const).map((pos) => (
-                  <button
-                    key={pos}
-                    type="button"
-                    onClick={() => setForm((prev) => ({ ...prev, measuredPosition: pos }))}
-                    className={`tactile-press min-h-[38px] rounded-lg text-xs font-medium cursor-pointer ${
-                      form.measuredPosition === pos
-                        ? 'bg-white text-[#0891B2] shadow-xs'
-                        : 'text-[#4B7888] hover:text-[#082F3C]'
-                    }`}
-                  >
-                    {pos === 'recumbent' ? 'Lying down' : 'Standing up'}
-                  </button>
-                ))}
-              </div>
+              <SlidingSegment<'recumbent' | 'standing'>
+                className="mt-2"
+                ariaLabel="Measurement position"
+                variant="glass"
+                size="md"
+                value={form.measuredPosition}
+                onChange={(pos) => setForm((prev) => ({ ...prev, measuredPosition: pos }))}
+                options={[
+                  { value: 'recumbent', label: 'Lying down' },
+                  { value: 'standing', label: 'Standing up' },
+                ]}
+              />
             </div>
           </div>
 
           {/* Optional label for saving locally */}
-          <div className="space-y-3 border-t border-[#E6F5F9] pt-5">
+          <div className="space-y-3 border-t glass-divider pt-5">
             <div>
-              <label htmlFor="z-name" className="block text-sm font-medium text-[#082F3C]">
+              <label htmlFor="z-name" className="block text-sm font-medium text-[var(--text-primary)]">
                 Child name or ID
               </label>
               <input
@@ -514,11 +491,11 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
                 placeholder="Optional — saved only on this phone"
                 value={form.childName}
                 onChange={(e) => setForm((prev) => ({ ...prev, childName: e.target.value }))}
-                className="mt-1.5 min-h-[46px] w-full rounded-xl border border-[#CBE8F0] bg-[#F8FDFF] px-3.5 py-2 text-sm text-[#082F3C] transition-colors focus:border-[#06B6D4] focus:bg-white"
+                className="glass-input mt-1.5 min-h-[46px] w-full rounded-xl px-3.5 py-2 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="z-notes" className="block text-xs font-medium text-[#2C5968]">
+              <label htmlFor="z-notes" className="block text-xs font-medium text-[var(--text-secondary)]">
                 Note (optional)
               </label>
               <input
@@ -528,7 +505,7 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
                 placeholder="e.g. Monthly check"
                 value={form.notes}
                 onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-[#CBE8F0] bg-[#F8FDFF] px-3.5 py-2 text-sm text-[#082F3C] transition-colors focus:border-[#06B6D4] focus:bg-white"
+                className="glass-input mt-1 min-h-[44px] w-full rounded-xl px-3.5 py-2 text-sm"
               />
             </div>
           </div>
@@ -537,8 +514,8 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
 
       {/* Right Results Stage */}
       <section aria-label="WHO Z-score assessment results" className="space-y-4 lg:col-span-7 xl:col-span-8">
-        {/* Vibrant Cyan Hero Age Summary Card */}
-        <div className="cyan-hero-surface rounded-3xl p-5 sm:p-6">
+        {/* Liquid Glass Hero Age Summary Card */}
+        <div className="glass-hero rounded-3xl p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="text-xs font-medium text-[#CFFAFE]">
@@ -574,7 +551,7 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenAgeCalculator}
-                  className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-xs hover:bg-white/25 whitespace-nowrap cursor-pointer"
+                  className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/25 whitespace-nowrap cursor-pointer"
                 >
                   <CalendarDays className="h-3.5 w-3.5" />
                   <span>Full Age</span>
@@ -584,7 +561,7 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
                 type="button"
                 onClick={() => window.print()}
                 disabled={!assessment || assessment.results.length === 0}
-                className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-xs hover:bg-white/25 disabled:opacity-45 whitespace-nowrap cursor-pointer"
+                className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/25 disabled:opacity-45 whitespace-nowrap cursor-pointer"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>Print</span>
@@ -593,7 +570,7 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
                 type="button"
                 onClick={handleSave}
                 disabled={!assessment || assessment.results.length === 0}
-                className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#0E7490] shadow-xs hover:bg-[#ECFEFF] disabled:opacity-45 whitespace-nowrap cursor-pointer"
+                className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#0E7490] shadow-xs hover:bg-[#ECFEFF] dark:bg-[#22D3EE] dark:text-[#04242E] dark:hover:bg-[#67E8F9] disabled:opacity-45 whitespace-nowrap cursor-pointer"
               >
                 {saveFeedback === 'saved' ? (
                   <>
@@ -624,14 +601,14 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
         </div>
 
         {/* Classification Legend */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-1 text-xs text-[#2C5968]">
-          <span className="font-semibold text-[#0E7490]">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-1 text-xs">
+          <span className="font-semibold text-[#0E7490] dark:text-[#22D3EE]">
             <span aria-hidden="true" className="mr-1">●</span>Normal (−2 to +1/+2 SD)
           </span>
-          <span className="font-semibold text-[#B45309]">
+          <span className="font-semibold text-[#B45309] dark:text-[#FBBF24]">
             <span aria-hidden="true" className="mr-1">▲</span>MAM - Moderate (−3 to −2 SD)
           </span>
-          <span className="font-semibold text-[#B91C1C]">
+          <span className="font-semibold text-[#B91C1C] dark:text-[#F87171]">
             <span aria-hidden="true" className="mr-1">✖</span>SAM - Severe (below −3 SD)
           </span>
         </div>
@@ -642,11 +619,11 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
             {assessment.results.map((r, i) => renderResultCard(r, i))}
           </div>
         ) : (
-          <div className="cyan-card rounded-3xl p-10 text-center">
-            <p className="text-base font-semibold text-[#082F3C]">
+          <div className="glass-card rounded-3xl p-10 text-center">
+            <p className="text-base font-semibold text-[var(--text-primary)]">
               Enter age and weight or height
             </p>
-            <p className="mt-1 text-sm text-[#4B7888]">
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
               Results compute instantly offline using WHO growth standards.
             </p>
           </div>
@@ -654,13 +631,15 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
 
         {/* Skipped / Out-of-Range Indicators */}
         {assessment && assessment.skippedIndicators.length > 0 && (
-          <div className="rounded-2xl border border-[#CBE8F0] bg-[#ECFEFF]/70 px-5 py-4 text-xs text-[#2C5968]">
-            <div className="font-semibold text-[#082F3C]">Indicators not applicable for this entry</div>
+          <div className="glass-card rounded-2xl px-5 py-4 text-xs text-[var(--text-secondary)]">
+            <div className="font-semibold text-[var(--text-primary)]">
+              Indicators not applicable for this entry
+            </div>
             <ul className="mt-2 space-y-1">
               {assessment.skippedIndicators.map((item) => (
                 <li key={item.label}>
-                  <span className="font-medium text-[#082F3C]">{item.label}</span>
-                  <span className="mx-1.5 text-[#0891B2]" aria-hidden="true">—</span>
+                  <span className="font-medium text-[var(--text-primary)]">{item.label}</span>
+                  <span className="mx-1.5 text-[var(--text-accent)]" aria-hidden="true">—</span>
                   <span>{item.reason}</span>
                 </li>
               ))}
@@ -668,7 +647,7 @@ export const ZScoreView: React.FC<ZScoreViewProps> = ({
           </div>
         )}
 
-        <p className="px-1 text-xs leading-relaxed text-[#4B7888]">
+        <p className="px-1 text-xs leading-relaxed text-[var(--text-muted)]">
           Calculated offline with the WHO LMS Box-Cox method (with SD23 tail adjustment for weight-based
           indicators outside ±3 SD). Growth screening values support review and do not replace
           examination by a qualified health professional.
